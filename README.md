@@ -47,7 +47,6 @@ git push
 - The project cards don't have preview images yet. I tried screenshots, didn't like how they looked, and removed them.
 - There is no About or Contact section yet.
 - The projects are listed in one block, with no tag filters.
-- No custom favicon or 404 page yet.
 - I haven't run a Lighthouse accessibility and performance check yet.
 
 ## What I learned
@@ -63,4 +62,3 @@ git push
 - Preview images that suit the design
 - An About and Contact section
 - Tag filters for the project list
-- A favicon and a custom 404 page
