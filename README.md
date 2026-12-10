@@ -6,7 +6,7 @@ My personal portfolio website, built with HTML, CSS and a little JavaScript. It 
 
 ## What it does
 
-- Shows a card for each of my projects, with a short description and a link to its GitHub repo
+- Shows a card for each of my projects, with a short description and a link to its GitHub repo, or to a longer case study when one exists
 - Has a dark theme with a red accent, and a toggle to switch between light and dark
 - Adjusts its layout to fit phones, tablets and desktops
 - Is hosted for free on GitHub Pages, so it updates whenever I push a change
@@ -41,6 +41,31 @@ git add .
 git commit -m "Update projects"
 git push
 ```
+
+## Case studies
+
+Three projects have a longer case study: Excel Report Generator, Task Tracker API and Prosthetic Hand Simulator. Their cards open the case study instead of going straight to GitHub, and each case-study page links to its repository.
+
+The pages live in `case-studies/`, one HTML file per project:
+
+- `case-studies/excel-report-generator.html`
+- `case-studies/task-tracker-api.html`
+- `case-studies/prosthetic-hand-simulator.html`
+
+They share the site's `style.css`, `script.js` and theme toggle, and each one has the same shape: overview, the problem, what I built, design decisions, testing and evidence, limitations, what I learned, and a repository link. Sections are left out when there is no verified evidence.
+
+### Adding a case study for a future project
+
+1. Copy an existing page to `case-studies/<project-name>.html`.
+2. Keep the shared head: the inline theme script, `../style.css`, `../script.js` and `../favicon.svg`.
+3. Change the title, description, sections and GitHub link.
+4. On `index.html`, point that project's card at the new page and add the badge:
+
+   ```html
+   <h3><a href="case-studies/<project-name>.html">Project name <span class="case-badge">Case study</span></a></h3>
+   ```
+
+5. Check every claim against the project's repository and keep its limitations. Only add a case study when the project has been reviewed and is portfolio-worthy.
 
 ## Limitations
 

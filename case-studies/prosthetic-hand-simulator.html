@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prosthetic Hand Simulator case study | playfu1-d0ubt</title>
+  <meta name="description" content="Case study: a learning simulation that guesses a hand gesture from a synthetic muscle signal and compares two classifiers, built by playfu1-d0ubt.">
+  <script>
+    // choose the theme before the page is drawn, so there's no flash of the wrong colours
+    let saved = null;
+    try { saved = localStorage.getItem("theme"); } catch (error) {}
+    const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
+    document.documentElement.dataset.theme = saved || (prefersLight ? "light" : "dark");
+  </script>
+  <link rel="stylesheet" href="../style.css">
+  <script src="../script.js" defer></script>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+</head>
+<body class="case-study">
+
+  <header class="intro">
+    <nav>
+      <a href="../index.html#projects">&larr; All projects</a>
+      <a href="../index.html">Home</a>
+      <button id="theme-toggle" type="button" hidden>Switch to light mode</button>
+    </nav>
+    <h1>Prosthetic Hand Simulator</h1>
+    <p class="case-subtitle">A learning simulation that guesses a hand gesture from a fake muscle signal.</p>
+    <p class="case-meta">Python &middot; NumPy &middot; Matplotlib &middot; pytest</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>Overview</h2>
+      <p>The simulation guesses a hand gesture (rest, open or fist) from a synthetic muscle signal, compares two classifiers and animates a simple hand. It uses synthetic data only. It is not a medical device.</p>
+      <p>It is a personal learning project, with a biomedical-robotics direction.</p>
+    </section>
+
+    <section>
+      <h2>The problem</h2>
+      <p>How could a simple classifier turn a muscle-like signal into a gesture? I generated the signal myself so the whole pipeline stays visible: signal, features, classifier, results.</p>
+    </section>
+
+    <section>
+      <h2>What I built</h2>
+      <ul>
+        <li><code>signals.py</code> makes a fake muscle signal for rest, open and fist, each with its own loudness and smoothness, and optional background noise.</li>
+        <li><code>features.py</code> cuts a signal into short windows and measures two things for each window: its average size and its roughness.</li>
+        <li><code>classifier.py</code> learns the typical size and roughness of each gesture, guesses the closest one, and scores the guesses.</li>
+        <li><code>knn.py</code> guesses from the k closest labelled example windows (k=3).</li>
+        <li><code>compare.py</code> builds one labelled dataset and scores both classifiers on the same windows.</li>
+        <li><code>noise_sweep.py</code> shows accuracy as noise rises, <code>plot.py</code> saves a chart, and <code>hand.py</code> and <code>demo.py</code> animate a simple hand opening and closing.</li>
+        <li>The project has pytest tests.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Design decisions</h2>
+      <ul>
+        <li>Splitting the code into small modules (signal, features, classifier, comparison) made each part easier to test and reason about.</li>
+        <li>Both classifiers are scored on the same training and test windows. Otherwise the comparison would not be fair.</li>
+        <li>I added roughness hoping it would cancel out noise. It did not, because both features come from the same noisy signal. I kept that result instead of hiding it.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Testing and evidence</h2>
+      <ul>
+        <li>Typical-pair accuracy at noise floors 0.0, 0.3, 0.6 and 1.0: 99%, 99%, 93% and 78%. K-nearest-neighbour scored 100%, 100%, 95% and 75% on the same windows.</li>
+        <li>At noise 1.0, size alone scored 77%, roughness alone 72%, and both together 78%.</li>
+        <li><code>python -m pytest</code> runs the tests.</li>
+        <li>The comparison uses one pair of seeds and 300 synthetic test windows, so a 3-point gap is only about 9 windows. It is not enough to call a winner.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Limitations</h2>
+      <ul>
+        <li>All data is fake: random noise, not a real muscle signal, so real signals would be much messier.</li>
+        <li>With no background noise the gestures are far apart, so the task is easy.</li>
+        <li>The two features, size and roughness, both come from the same signal, so noise hurts both.</li>
+        <li>A short window is quick but noisy; a long window is steady but slow to react.</li>
+        <li>The classifier comparison is too small to be reliable.</li>
+        <li>The hand is a simple drawing, not a model of a real prosthetic hand.</li>
+        <li><code>demo.py</code> opens a window, so it needs a screen.</li>
+        <li>It is a learning simulation, not a medical device, and it has not been medically validated.</li>
+        <li>Tested on Linux Mint only.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>What I learned</h2>
+      <ul>
+        <li>Splitting one big file into small modules made the project easier to work on.</li>
+        <li>A missing <code>return</code> was the bug that caught me most; <code>len()</code> failed because the function gave back <code>None</code>.</li>
+        <li>Testing a plan can show it was wrong, and that is still a result.</li>
+        <li>My tests helped when I moved the window functions around: they showed errors in how the window cutting moved.</li>
+        <li>Both classifiers must be scored on the same windows or the comparison is not fair.</li>
+        <li>A <code>return</code> inside a loop made a scorer give 0.33% instead of 99%, so I now check where my <code>return</code> lines sit.</li>
+        <li>Animating the hand was hardest: thinking of it as a flip book, where update draws one page and FuncAnimation flips through them, made it click.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Repository</h2>
+      <p><a href="https://github.com/playfu1-d0ubt/prosthetic-hand-simulator">View the source code and README on GitHub</a></p>
+    </section>
+  </main>
+
+  <footer>
+    <p><a href="../index.html#projects">&larr; Back to all projects</a> &middot; <a href="https://github.com/playfu1-d0ubt">GitHub profile</a></p>
+  </footer>
+
+</body>
+</html>

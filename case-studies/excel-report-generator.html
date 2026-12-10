@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Excel Report Generator case study | playfu1-d0ubt</title>
+  <meta name="description" content="Case study: a Python command-line tool that turns a sales CSV into a formatted Excel report, built by playfu1-d0ubt.">
+  <script>
+    // choose the theme before the page is drawn, so there's no flash of the wrong colours
+    let saved = null;
+    try { saved = localStorage.getItem("theme"); } catch (error) {}
+    const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
+    document.documentElement.dataset.theme = saved || (prefersLight ? "light" : "dark");
+  </script>
+  <link rel="stylesheet" href="../style.css">
+  <script src="../script.js" defer></script>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+</head>
+<body class="case-study">
+
+  <header class="intro">
+    <nav>
+      <a href="../index.html#projects">&larr; All projects</a>
+      <a href="../index.html">Home</a>
+      <button id="theme-toggle" type="button" hidden>Switch to light mode</button>
+    </nav>
+    <h1>Excel Report Generator</h1>
+    <p class="case-subtitle">A command-line tool that turns a sales CSV into a formatted Excel report.</p>
+    <p class="case-meta">Python &middot; pandas &middot; openpyxl &middot; Excel</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>Overview</h2>
+      <p>I built this so I would stop making the same monthly sales summaries by hand. It reads a sales CSV and writes an Excel workbook with revenue summarised three ways: by month, by product and by region. Each summary has a formatted table, a Total row and a chart.</p>
+      <p>It is a personal learning project. The data is synthetic, with no real customer data.</p>
+    </section>
+
+    <section>
+      <h2>The problem</h2>
+      <p>Building the same report every month is slow and easy to get wrong: copy the data into a spreadsheet, make the pivot tables, format the money, draw the charts. A script can do the repeatable part, and the interesting work becomes handling messy input well.</p>
+    </section>
+
+    <section>
+      <h2>What I built</h2>
+      <ul>
+        <li><code>make_report.py</code> loads the CSV with pandas, calculates revenue per order, and groups it by month, product and region.</li>
+        <li>openpyxl writes each summary to its own sheet, with a styled header row, pound formatting, columns sized to their contents, a bold Total row, the best row highlighted in green, and a line or bar chart next to the table.</li>
+        <li>The By month sheet has a note column. If the data stops before the end of the last month, that month is marked as partial, so a dip in the chart is not mistaken for a real fall in sales.</li>
+        <li><code>make_sample_data.py</code> generates a fake dataset of 400 orders, the same every time, so results can be checked.</li>
+        <li>Bad input is handled: a missing, empty or wrongly named column stops with a clear message; rows with an unreadable date, quantity or price are skipped and counted; an output file that is already open is reported instead of crashing.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Design decisions</h2>
+      <ul>
+        <li>Each summary is checked against the others: all three tables add up to the same total revenue, which catches a grouping mistake before it reaches a report.</li>
+        <li>The header row has a fixed fill with white text, but data cells leave the font colour unset so they adapt to dark mode. The highlight sets both a light green fill and dark green text, so it stays readable either way.</li>
+        <li>The Total row is added last. A total added earlier gets pulled into the chart and the conditional-formatting range.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Testing and evidence</h2>
+      <ul>
+        <li>The sample data has 400 synthetic orders and totals &pound;36,059.00. The by-month, by-product and by-region tables all reconcile to that figure.</li>
+        <li>I checked the workbook in LibreOffice Calc on Linux Mint.</li>
+        <li>There is no automated test suite yet.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Limitations</h2>
+      <ul>
+        <li>Synthetic data only; no real customer data.</li>
+        <li>Not tested in Microsoft Excel.</li>
+        <li>It expects exact column names, so other files need renaming first.</li>
+        <li>Revenue summaries only: no date-range filtering and no comparison between periods.</li>
+        <li>The partial-month check also flags a finished month that simply has no sales on its last days.</li>
+        <li>Chart text may not adapt to dark mode the way cell text does.</li>
+        <li>No automated tests yet.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>What I learned</h2>
+      <ul>
+        <li>How to build formatted Excel files from Python with openpyxl: styles, number formats, frozen headers and charts.</li>
+        <li>Checking my numbers against each other catches mistakes before they reach a report.</li>
+        <li>Input checking takes more code than the analysis, but it is what makes a tool usable by someone else.</li>
+        <li>Setting a font colour explicitly stops text adapting to dark mode. I found that out because the first version was unreadable in my own dark theme.</li>
+        <li>The order of steps matters when a sheet is built in layers.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Repository</h2>
+      <p><a href="https://github.com/playfu1-d0ubt/excel-report-generator">View the source code and README on GitHub</a></p>
+    </section>
+  </main>
+
+  <footer>
+    <p><a href="../index.html#projects">&larr; Back to all projects</a> &middot; <a href="https://github.com/playfu1-d0ubt">GitHub profile</a></p>
+  </footer>
+
+</body>
+</html>

@@ -299,3 +299,63 @@ footer {
 #theme-toggle:hover {
   border-color: var(--accent);
 }
+/* ---------- case-study pages ---------- */
+.case-study .intro {
+  padding-top: 2.5rem;
+}
+
+.case-study .intro h1 {
+  margin-top: 1rem;
+}
+
+.case-subtitle {
+  color: var(--muted);
+}
+
+.case-meta {
+  font-family: var(--code-font);
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.case-study main section {
+  padding-top: 1.5rem;
+}
+
+.case-study h2 {
+  font-size: 1.25rem;
+}
+
+.case-study ul {
+  padding-left: 1.5rem;
+}
+
+.case-study li {
+  margin-bottom: 0.4rem;
+}
+
+.case-study li::marker {
+  color: var(--accent);
+}
+
+.case-study code {
+  font-family: var(--code-font);
+  font-size: 0.9em;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+}
+
+/* the small label on a card that leads to a case study */
+.case-badge {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.5rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  font-family: var(--code-font);
+  font-size: 0.7rem;
+  font-weight: normal;
+  vertical-align: middle;
+}

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Task Tracker API case study | playfu1-d0ubt</title>
+  <meta name="description" content="Case study: a small Flask and SQLite REST API for a to-do list, built by playfu1-d0ubt.">
+  <script>
+    // choose the theme before the page is drawn, so there's no flash of the wrong colours
+    let saved = null;
+    try { saved = localStorage.getItem("theme"); } catch (error) {}
+    const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
+    document.documentElement.dataset.theme = saved || (prefersLight ? "light" : "dark");
+  </script>
+  <link rel="stylesheet" href="../style.css">
+  <script src="../script.js" defer></script>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+</head>
+<body class="case-study">
+
+  <header class="intro">
+    <nav>
+      <a href="../index.html#projects">&larr; All projects</a>
+      <a href="../index.html">Home</a>
+      <button id="theme-toggle" type="button" hidden>Switch to light mode</button>
+    </nav>
+    <h1>Task Tracker API</h1>
+    <p class="case-subtitle">A small REST API for a to-do list, built with Flask and SQLite.</p>
+    <p class="case-meta">Python &middot; Flask &middot; SQLite &middot; REST &middot; JSON</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>Overview</h2>
+      <p>You send HTTP requests to add, list, change and delete tasks, and they are stored in a database file. Every error comes back as JSON with a clear message and an appropriate status code.</p>
+      <p>It is a personal learning project, not a production service.</p>
+    </section>
+
+    <section>
+      <h2>The problem</h2>
+      <p>I wanted to understand how a web API works end to end: URLs, HTTP methods, status codes, JSON bodies and a database behind them, without a large framework hiding the pieces.</p>
+    </section>
+
+    <section>
+      <h2>What I built</h2>
+      <ul>
+        <li>Endpoints for <code>GET /health</code>, <code>GET /tasks</code>, <code>POST /tasks</code>, <code>GET /tasks/&lt;id&gt;</code>, <code>PATCH /tasks/&lt;id&gt;</code> and <code>DELETE /tasks/&lt;id&gt;</code>.</li>
+        <li><code>db.py</code> holds all the SQL. <code>app.py</code> never touches the database directly; it handles routes, input checking and error replies.</li>
+        <li>Every query uses <code>?</code> placeholders, so user input never becomes part of the SQL text.</li>
+        <li>Requests are validated: the body must be a JSON object; a title must be present, text, not blank and at most 200 characters; <code>done</code> must be true or false; a PATCH needs at least one of them. Bad input gets 400, a missing task 404, and a wrong method 405.</li>
+        <li><code>try_api.sh</code> sends 19 requests covering every endpoint, including bad input, and prints each response with its status code.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Design decisions</h2>
+      <ul>
+        <li>Separating the database functions from the routes meant I could test the database on its own before any web code existed.</li>
+        <li>Parameterised SQL was a deliberate choice to prevent SQL injection.</li>
+        <li>Clear validation messages were part of making the API usable, not an afterthought.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Testing and evidence</h2>
+      <ul>
+        <li><code>try_api.sh</code> exercises all endpoints and invalid-input cases: 19 requests in total.</li>
+        <li>There is no pytest suite or GitHub Actions workflow yet.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Limitations</h2>
+      <ul>
+        <li>There is no login. Anyone who can reach the server can read and change every task.</li>
+        <li>It uses Flask's built-in development server, which is not meant for real traffic.</li>
+        <li>There is one shared list, with no users, due dates, filtering or pagination.</li>
+        <li>The database file name is fixed in <code>db.py</code>.</li>
+        <li>The only tests are the <code>try_api.sh</code> script. There are no automated pytest tests or CI workflow yet.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>What I learned</h2>
+      <ul>
+        <li>How HTTP works in practice: methods, status codes and JSON bodies.</li>
+        <li>Building an API with Flask and storing data with sqlite3.</li>
+        <li>Keeping database code in its own file made it easier to test before adding the web code.</li>
+        <li>Using <code>?</code> placeholders so user input is never part of the query text.</li>
+        <li>Validating input and replying with a clear error is a big part of what makes an API usable.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Repository</h2>
+      <p><a href="https://github.com/playfu1-d0ubt/task-tracker-api">View the source code and README on GitHub</a></p>
+    </section>
+  </main>
+
+  <footer>
+    <p><a href="../index.html#projects">&larr; Back to all projects</a> &middot; <a href="https://github.com/playfu1-d0ubt">GitHub profile</a></p>
+  </footer>
+
+</body>
+</html>
